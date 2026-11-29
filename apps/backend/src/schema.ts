@@ -15,6 +15,7 @@ export const userRoles = pgEnum('roles', [
   'vice president',
   'secretary',
   'magazine selector',
+  'editor',
   'member',
 ]);
 
