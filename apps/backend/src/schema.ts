@@ -51,6 +51,7 @@ export const storiesTable = pgTable('stories', {
   content: text('content').notNull(),
   authorId: text('author_id').references(() => usersTable.id), // intentionally left nullable
   authorName: text('author_name').notNull(), // added because some authors posted a story, but don't have an account
+  isLegacyStory: boolean('is_legacy_story').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
