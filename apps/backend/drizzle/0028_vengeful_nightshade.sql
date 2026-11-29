@@ -1,0 +1,1 @@
+ALTER TABLE "stories" ADD COLUMN "is_legacy_story" boolean DEFAULT false NOT NULL;

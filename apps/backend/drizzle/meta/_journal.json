@@ -197,6 +197,13 @@
       "when": 1795929952615,
       "tag": "0027_exotic_luckman",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795990459219,
+      "tag": "0028_vengeful_nightshade",
+      "breakpoints": true
     }
   ]
 }
