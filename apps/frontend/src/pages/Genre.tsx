@@ -6,10 +6,12 @@ import { useState } from "react";
 import prerequisites from "../json/prerequisites.json";
 import sideRules from "../json/side-rules.json";
 import { MdOutlineFileUpload } from "react-icons/md";
+import { useAuthStore } from "../stores/auth.store";
 
 export default function Genre() {
 	const { genre } = useParams();
 	const { getAllPublishedStories } = useGenre();
+	const currUser = useAuthStore(state => state.user);
 
 	const [activeTab, setActiveTab] = useState<"prerequisites" | "rules">(
 		"prerequisites"
@@ -89,6 +91,14 @@ export default function Genre() {
 									description={story.description}
 									datePosted={new Date(story.createdAt).toLocaleDateString()}
 									genre={genre as GenreEnum}
+									isModerator={
+										currUser?.role === "admin" ||
+										currUser?.role === "president" ||
+										currUser?.role === "vice president"
+									}
+									isEditor={currUser?.role === "editor"}
+									isLegacyStory={story.isLegacyStory}
+									isOwner={currUser?.id === story.authorId}
 								/>
 							))
 						) : (
