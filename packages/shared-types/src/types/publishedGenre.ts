@@ -7,6 +7,7 @@ export type PublishedGenre = {
 	genre: Genre;
 	authorId: string | null;
 	authorName: string;
+	isLegacyStory: boolean;
 	createdAt: string;
 	updatedAt: string;
 };
