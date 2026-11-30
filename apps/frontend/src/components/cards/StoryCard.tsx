@@ -59,13 +59,13 @@ export default function StoryCard({
 					{(canEdit || canDelete) && (
 						<div className="flex ml-auto space-x-3">
 							{canEdit && (
-								<button className="hover:text-green-400 transition-colors">
+								<button className="hover:text-green-400 transition-colors hover:cursor-pointer">
 									<FaEdit className="text-green-200" />
 								</button>
 							)}
 
 							{canDelete && (
-								<button className="hover:text-red-400 transition-colors">
+								<button className="hover:text-red-400 transition-colors hover:cursor-pointer">
 									<MdDelete className="text-red-400 text-lg" />
 								</button>
 							)}
