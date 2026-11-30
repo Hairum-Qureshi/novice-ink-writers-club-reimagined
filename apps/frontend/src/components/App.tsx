@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import Dashboard from "../pages/Dashboard";
 import MainLayout from "./layouts/MainLayout";
 import AllUsers from "../pages/AllUsers";
 import Home from "../pages/Home";
@@ -41,6 +42,7 @@ export default function App() {
 							<Route path="/genre/:genre" element={<Genre />} />
 							<Route path="/genre/:genre/:storyId/read" element={<Read />} />
 							<Route path="/fiction/:genre" element={<Genre />} />
+							<Route path="/dashboard" element={<Dashboard />} />
 							<Route path="/magazine-issues" element={<Magazines />} />
 						</Route>
 						<Route path="/reset-password" element={<ResetPassword />} />
