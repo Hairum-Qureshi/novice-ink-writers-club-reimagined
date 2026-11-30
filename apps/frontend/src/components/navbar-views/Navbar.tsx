@@ -14,6 +14,10 @@ export default function Navbar() {
 	const user = useAuthStore(state => state.user);
 	const logout = useAuthStore(state => state.logout);
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	const showDashboard =
+		user?.role === "admin" ||
+		user?.role === "president" ||
+		user?.role === "vice president";
 
 	return (
 		<nav className="relative bg-[#1b1b1b] h-20 p-4 border-b-2 border-y-novice-ink-yellow flex justify-between items-center">
@@ -102,6 +106,11 @@ export default function Navbar() {
 							<Link to="/all-users" className="hover:text-novice-ink-yellow">
 								<li>All Users</li>
 							</Link>
+							{showDashboard && (
+								<Link to="/dashboard" className="hover:text-novice-ink-yellow">
+									<li>Dashboard</li>
+								</Link>
+							)}
 							<Link
 								to={`/user/${user?.id}/profile`}
 								className="hover:text-novice-ink-yellow"

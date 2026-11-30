@@ -16,6 +16,10 @@ export default function MobileNavbar({ onClose }: MobileNavbarProps) {
 
 	const [isGenresOpen, setIsGenresOpen] = useState(false);
 	const [isFictionOpen, setIsFictionOpen] = useState(false);
+	const showDashboard =
+		user?.role === "admin" ||
+		user?.role === "president" ||
+		user?.role === "vice president";
 
 	const fictionGenres = [
 		"Apocalyptic",
@@ -139,6 +143,13 @@ export default function MobileNavbar({ onClose }: MobileNavbarProps) {
 						</li>
 
 						{/* Navigation links */}
+						{showDashboard && (
+							<li>
+								<Link to="/dashboard" onClick={onClose} className={linkClass}>
+									Dashboard
+								</Link>
+							</li>
+						)}
 						{navigationLinks.map(({ label, to }) => (
 							<li key={to}>
 								<Link to={to} onClick={onClose} className={linkClass}>
