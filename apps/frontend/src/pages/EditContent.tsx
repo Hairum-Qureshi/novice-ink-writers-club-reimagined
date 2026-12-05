@@ -16,7 +16,14 @@ export default function EditContent() {
 			<div className="mx-auto max-w-6xl">
 				<div className="w-full relative flex items-center mb-10">
 					<button
-						onClick={() => navigate(-1)}
+						onClick={() => {
+							if (
+								confirm(
+									"Are you sure you want to go back? Unsaved changes will be lost."
+								)
+							)
+								navigate(-1);
+						}}
 						className="flex items-center gap-2 text-sm hover:cursor-pointer text-green-200/70 transition-colors hover:text-green-200"
 					>
 						<FaArrowLeftLong />
