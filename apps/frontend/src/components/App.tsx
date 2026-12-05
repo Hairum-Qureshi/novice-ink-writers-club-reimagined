@@ -43,12 +43,12 @@ export default function App() {
 							<Route path="/contact-us" element={<Contact />} />
 							<Route path="/genre/:genre" element={<Genre />} />
 							<Route path="/genre/:genre/:storyId/read" element={<Read />} />
-							<AdminGuard>
+							<Route element={<AdminGuard />}>
 								<Route
 									path="/genre/:genre/:storyId/edit"
 									element={<EditContent />}
 								/>
-							</AdminGuard>
+							</Route>
 							<Route path="/fiction/:genre" element={<Genre />} />
 							<Route path="/dashboard" element={<Dashboard />} />
 							<Route path="/magazine-issues" element={<Magazines />} />
