@@ -16,6 +16,8 @@ import Read from "../pages/Read";
 import AuthGuard from "./middleware/AuthGuard";
 import Magazines from "../pages/Magazines";
 import "../css/index.css";
+import AdminGuard from "./middleware/AdminGuard";
+import EditContent from "../pages/EditContent";
 
 export default function App() {
 	const initialize = useAuthStore(state => state.initialize);
@@ -41,6 +43,12 @@ export default function App() {
 							<Route path="/contact-us" element={<Contact />} />
 							<Route path="/genre/:genre" element={<Genre />} />
 							<Route path="/genre/:genre/:storyId/read" element={<Read />} />
+							<AdminGuard>
+								<Route
+									path="/genre/:genre/:storyId/edit"
+									element={<EditContent />}
+								/>
+							</AdminGuard>
 							<Route path="/fiction/:genre" element={<Genre />} />
 							<Route path="/dashboard" element={<Dashboard />} />
 							<Route path="/magazine-issues" element={<Magazines />} />
