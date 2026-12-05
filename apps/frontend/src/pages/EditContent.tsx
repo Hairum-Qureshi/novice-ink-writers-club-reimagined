@@ -31,7 +31,7 @@ export default function EditContent() {
 					</button>
 
 					<h2 className="absolute left-1/2 -translate-x-1/2 text-xl text-yellow-400/90 font-alike-angular">
-						Edit Your Story's Content
+						Edit Your Content
 					</h2>
 					<button
 						onClick={() => {
