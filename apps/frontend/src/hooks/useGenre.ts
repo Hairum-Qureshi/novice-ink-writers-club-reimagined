@@ -32,6 +32,7 @@ export default function useGenre(): UseGenreHook {
 				author: {
 					id: string;
 				};
+				isLegacyStory: boolean;
 				createdAt: string;
 			}>(`/api/genres/${storyId}/content`);
 			return data;

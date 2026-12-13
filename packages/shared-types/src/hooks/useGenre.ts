@@ -18,6 +18,7 @@ interface UseGenreHook {
 					author: {
 						id: string;
 					};
+					isLegacyStory: boolean;
 			  }
 			| undefined;
 		isPending: boolean;

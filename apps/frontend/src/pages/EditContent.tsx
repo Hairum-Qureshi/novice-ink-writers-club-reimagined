@@ -11,6 +11,8 @@ export default function EditContent() {
 
 	if (!getPublishedStoryContent?.data) return <NotFound />;
 
+	// TODO - I think the toolbar's selection highlight might not be working
+
 	return (
 		<main className="min-h-[calc(100vh-5rem)] bg-[#0d1a10] px-5 py-10 text-white">
 			<div className="mx-auto max-w-6xl">
