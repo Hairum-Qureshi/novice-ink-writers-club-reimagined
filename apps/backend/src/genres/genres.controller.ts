@@ -6,10 +6,14 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  Patch,
+  Delete,
 } from '@nestjs/common';
+import { HasRolePermissions } from '../guards/is-authorized.guard';
 import { AuthGuard } from '@nestjs/passport';
 import { GenresService } from './genres.service';
-import { Genre } from '../../../../packages/shared-types/dist/enums/genres';
+import { Roles } from '../decorators/roles.decorator';
+import { Genre, Role } from '@repo/shared-types';
 
 @Controller('genres')
 export class GenresController {
@@ -42,5 +46,29 @@ export class GenresController {
     @Param('publishedContentId') publishedContentId: string,
   ) {
     return this.genresService.getPublishedGenreContentById(publishedContentId);
+  }
+
+  @Patch(':publishedContentId/edit')
+  @UseGuards(AuthGuard('jwt'), HasRolePermissions)
+  @Roles([Role.ADMIN, Role.PRESIDENT, Role.VICE_PRESIDENT, Role.EDITOR])
+  @HttpCode(HttpStatus.OK)
+  editPublishedContent(
+    @Param('publishedContentId') publishedContentId: string,
+    // @Body() updateData: any,
+  ) {
+    // make sure to add a check to ensure the story isn't a legacy story but factor in that a legacy author may want to edit their story
+    // return this.genresService.editPublishedGenreContent(publishedContentId, updateData);
+  }
+
+  @Delete(':publishedContentId/delete')
+  @UseGuards(AuthGuard('jwt'), HasRolePermissions)
+  @Roles([Role.ADMIN, Role.PRESIDENT, Role.VICE_PRESIDENT])
+  @HttpCode(HttpStatus.OK)
+  deletePublishedContent(
+    @Param('publishedContentId') publishedContentId: string,
+    // @Body() updateData: any,
+  ) {
+    // make sure to add a check to ensure the story isn't a legacy story but factor in that a legacy author may want to delete their story
+    // return this.genresService.deletePublishedGenreContent(publishedContentId);
   }
 }
