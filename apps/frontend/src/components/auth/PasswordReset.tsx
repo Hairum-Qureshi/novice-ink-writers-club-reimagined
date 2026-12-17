@@ -5,6 +5,7 @@ import { useState } from "react";
 export default function PasswordReset() {
 	const { forgotPassword } = useAuth();
 	const [email, setEmail] = useState("");
+	const [emailRequired, setEmailRequired] = useState(false);
 
 	return (
 		<form
@@ -13,9 +14,10 @@ export default function PasswordReset() {
 				e.preventDefault();
 
 				if (!email) {
-					alert("Email is required");
+					setEmailRequired(true);
 					return;
 				}
+				setEmailRequired(false);
 				forgotPassword.mutate(email);
 			}}
 		>
@@ -47,6 +49,9 @@ export default function PasswordReset() {
 						value={email}
 						onChange={e => setEmail(e.target.value)}
 					/>
+					{emailRequired && (
+						<p className="text-red-600 text-sm mt-1">Email is required</p>
+					)}
 				</div>
 			</div>
 			<button
