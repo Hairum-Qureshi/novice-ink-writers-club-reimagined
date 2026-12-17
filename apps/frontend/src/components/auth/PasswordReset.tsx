@@ -41,6 +41,9 @@ export default function PasswordReset() {
 					<label htmlFor="email" className="text-sm mb-2 text-slate-800">
 						Email <span className="ml-1 text-red-600">*</span>
 					</label>
+					{emailRequired && (
+						<p className="text-red-600 text-sm mt-1">Email is required</p>
+					)}
 					<input
 						type="email"
 						id="email"
@@ -49,9 +52,6 @@ export default function PasswordReset() {
 						value={email}
 						onChange={e => setEmail(e.target.value)}
 					/>
-					{emailRequired && (
-						<p className="text-red-600 text-sm mt-1">Email is required</p>
-					)}
 				</div>
 			</div>
 			<button
