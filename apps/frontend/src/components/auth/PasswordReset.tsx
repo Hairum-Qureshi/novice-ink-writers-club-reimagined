@@ -42,7 +42,7 @@ export default function PasswordReset() {
 						Email <span className="ml-1 text-red-600">*</span>
 					</label>
 					{emailRequired && (
-						<p className="text-red-600 text-sm mt-1">Email is required</p>
+						<p className="text-red-600 text-sm">Email is required</p>
 					)}
 					<input
 						type="email"
