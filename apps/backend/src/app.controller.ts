@@ -1,15 +1,21 @@
 import { Controller, Get, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiZodResponse } from './decorators/api-zod-response.decorator';
+import { z } from 'zod';
 
 @Controller()
 export class AppController {
   @Get()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Get server status',
-    description:
-      'Retrieves the current status of the server, including uptime and timestamp.',
-  })
+  @ApiZodResponse(
+    z.object({
+      status: z.string(),
+      message: z.string(),
+      timestamp: z.string(),
+      uptime: z.number(),
+    }),
+    HttpStatus.OK,
+    'Retrieves the current status of the server, including uptime and timestamp.',
+  )
   getServerStatus() {
     return {
       status: 'ok',
