@@ -13,7 +13,11 @@ import {
   Query,
   Patch,
 } from '@nestjs/common';
-import { ApiBadRequestResponse, ApiCreatedResponse } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiCreatedResponse,
+  ApiNotFoundResponse,
+} from '@nestjs/swagger';
 import { AuthService } from './services/auth.service';
 import { VerificationService } from './services/verification.service';
 import type { Request, Response } from 'express';
@@ -142,6 +146,7 @@ export class AuthController {
     HttpStatus.OK,
     'Current user data retrieved successfully',
   )
+  @ApiNotFoundResponse({ description: 'User not found' })
   getCurrentUser(@CurrentUser('sub') userId: string) {
     return this.authService.getCurrentUser(userId);
   }
