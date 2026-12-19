@@ -13,7 +13,7 @@
 	},
 	"scripts": {
 		"build": "tsc -p tsconfig.json --outDir dist",
-		"dev": "tsc -p tsconfig.json --outDir dist --watch",
+		"dev": "tsc --watch --preserveWatchOutput",
 		"test": "node --test test/*.test.cjs"
 	}
 }
