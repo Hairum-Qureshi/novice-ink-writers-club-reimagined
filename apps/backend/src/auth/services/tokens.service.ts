@@ -43,12 +43,12 @@ export class TokensService {
 
   async setRefreshToken(
     userId: string,
-    sessionId: string,
+    sid: string,
     refreshToken: string,
   ) {
     const refreshTokenHash = this.hashRefreshToken(refreshToken);
     await this.cacheManager.set(
-      `rt:${sessionId}`,
+      `rt:${sid}`,
       {
         refreshTokenHash,
         userId,

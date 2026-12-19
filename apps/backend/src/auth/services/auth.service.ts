@@ -94,9 +94,9 @@ export class AuthService {
     await this.emailService.sendVerificationEmail(user.email, verificationCode);
   }
 
-  async signOut(response: Response, sessionId: string, userId: string) {
-    // find the refresh token in the cache using the sessionId
-    const RT_KEY = `rt:${sessionId}`;
+  async signOut(response: Response, sid: string, userId: string) {
+    // find the refresh token in the cache using the sid
+    const RT_KEY = `rt:${sid}`;
     const sessionData = await this.cacheManager.get<{
       refreshTokenHash: string;
       userId: string;
@@ -149,25 +149,25 @@ export class AuthService {
     const { accessToken, refreshToken } =
       await this.tokensService.generateTokens(user.id, user.email, user.role);
 
-    const sessionId = crypto.randomBytes(16).toString('hex');
+    const sid = crypto.randomBytes(16).toString('hex');
 
-    await this.tokensService.setRefreshToken(user.id, sessionId, refreshToken);
+    await this.tokensService.setRefreshToken(user.id, sid, refreshToken);
 
     this.cookieService.setAuthCookies(
       response,
       refreshToken,
       accessToken,
-      sessionId,
+      sid,
     );
   }
 
   async refreshTokens(
     userId: string,
     refreshToken: string,
-    sessionId: string,
+    sid: string,
     response: Response,
   ) {
-    const RT_KEY = `rt:${sessionId}`;
+    const RT_KEY = `rt:${sid}`;
 
     const sessionData = await this.cacheManager.get<{
       refreshTokenHash: string;
@@ -200,7 +200,7 @@ export class AuthService {
 
     await this.tokensService.setRefreshToken(
       userId,
-      sessionId,
+      sid,
       tokens.refreshToken,
     );
 

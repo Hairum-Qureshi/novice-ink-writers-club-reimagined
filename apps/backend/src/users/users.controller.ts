@@ -83,8 +83,8 @@ export class UsersController {
     @Res({ passthrough: true }) res: Response,
     @Req() request: Request,
   ) {
-    const sessionId = request.cookies['sessionId'] as string;
+    const sid = request.cookies['sid'] as string;
 
-    return this.usersService.deleteAccount(currUserId, res, sessionId);
+    return this.usersService.deleteAccount(currUserId, res, sid);
   }
 }

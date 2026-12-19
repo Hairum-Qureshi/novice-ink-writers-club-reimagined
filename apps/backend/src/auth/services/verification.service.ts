@@ -70,14 +70,14 @@ export class VerificationService {
     const { accessToken, refreshToken } =
       await this.tokensService.generateTokens(user.id, user.email, user.role);
 
-    const sessionId = crypto.randomBytes(16).toString('hex');
-    await this.tokensService.setRefreshToken(user.id, sessionId, refreshToken);
+    const sid = crypto.randomBytes(16).toString('hex');
+    await this.tokensService.setRefreshToken(user.id, sid, refreshToken);
 
     this.cookieService.setAuthCookies(
       response,
       refreshToken,
       accessToken,
-      sessionId,
+      sid,
     );
   }
 
