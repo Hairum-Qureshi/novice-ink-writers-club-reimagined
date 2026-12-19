@@ -20,7 +20,5 @@ export { Gender } from "./enums/gender.js";
 export { Genre } from "./enums/genres.js";
 export type { PublishedGenre } from "./types/publishedGenre.js";
 export type { Comment } from "./types/comment.js";
-export {
-	tokensResponseSchema,
-	userSchema
-} from "./schemas/backend/auth.schema.js";
+export { tokensResponseSchema } from "./schemas/backend/auth.schema.js";
+export { userSchema } from "./schemas/backend/user.schema.js";
