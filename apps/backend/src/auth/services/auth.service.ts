@@ -177,9 +177,8 @@ export class AuthService {
       this.tokensService.hashRefreshToken(refreshToken);
 
     // compare the hashed refresh token with the stored hash via crypto
-    if (currentHashedRefreshToken !== sessionData.refreshTokenHash) {
+    if (currentHashedRefreshToken !== sessionData.refreshTokenHash)
       throw new ForbiddenException('Access Denied');
-    }
 
     const user = await this.userRepository.getUserById(userId);
 
@@ -246,9 +245,8 @@ export class AuthService {
         HttpStatus.BAD_REQUEST,
       );
 
-    if (newPassword !== confirmedNewPassword) {
+    if (newPassword !== confirmedNewPassword)
       throw new HttpException('Passwords do not match', HttpStatus.BAD_REQUEST);
-    }
 
     const user = await this.userRepository.getUserById(cachedResetToken.userId);
     if (!user) throw new NotFoundException('User not found');
