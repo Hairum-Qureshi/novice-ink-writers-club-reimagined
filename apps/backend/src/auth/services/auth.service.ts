@@ -153,12 +153,7 @@ export class AuthService {
 
     await this.tokensService.setRefreshToken(user.id, sid, refreshToken);
 
-    this.cookieService.setAuthCookies(
-      response,
-      refreshToken,
-      accessToken,
-      sid,
-    );
+    this.cookieService.setAuthCookies(response, refreshToken, accessToken, sid);
   }
 
   async refreshTokens(
@@ -198,11 +193,7 @@ export class AuthService {
       user.role,
     );
 
-    await this.tokensService.setRefreshToken(
-      userId,
-      sid,
-      tokens.refreshToken,
-    );
+    await this.tokensService.setRefreshToken(userId, sid, tokens.refreshToken);
 
     this.cookieService.setAuthCookies(
       response,
