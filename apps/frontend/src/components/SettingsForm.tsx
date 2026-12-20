@@ -21,7 +21,7 @@ export function SettingsForm() {
 		<div className="w-full">
 			<form
 				className="space-y-4"
-				onSubmit={handleSubmit(data => updateUser.mutate(data))}
+				onSubmit={handleSubmit(data => updateUser.mutate({ data }))}
 			>
 				<div>
 					<label className="block text-sm font-medium text-gray-700">

@@ -1,21 +1,37 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { api } from "../lib/api";
-import type { Comment, UseCommentHook } from "@repo/shared-types";
+import type { EditComment200Item } from "../api/generated/models";
+import {
+	getGetCommentsQueryKey,
+	useDeleteComment,
+	useGetComments
+} from "../api/generated/endpoints/comments/comments";
 
-export default function useComment(): UseCommentHook {
+export default function useComment() {
 	const { storyId } = useParams<{ storyId: string }>();
 	const queryClient = useQueryClient();
 
-	const getComments = useQuery<Comment[], Error>({
-		queryKey: ["comments", storyId],
-		enabled: !!storyId,
-		queryFn: async () => {
-			if (!storyId) throw new Error("A story ID is required to fetch comments");
-			const { data } = await api.get<Comment[]>(`/api/comments/${storyId}/all`);
-			return data;
-		}
+	const getComments = useGetComments(storyId ?? "", {
+		query: { enabled: !!storyId }
 	});
+
+	const invalidateComments = () => {
+		const [prefix, suffix] = getGetCommentsQueryKey("__contentId__")[0].split(
+			"__contentId__"
+		);
+		return queryClient.invalidateQueries({
+			predicate: query => {
+				const key = query.queryKey;
+				return (
+					key.length === 1 &&
+					typeof key[0] === "string" &&
+					key[0].startsWith(prefix) &&
+					key[0].endsWith(suffix)
+				);
+			}
+		});
+	};
 
 	const createComment = useMutation({
 		mutationFn: async (comment: string) => {
@@ -30,7 +46,7 @@ export default function useComment(): UseCommentHook {
 			});
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["comments"] });
+			invalidateComments();
 		}
 	});
 
@@ -46,26 +62,22 @@ export default function useComment(): UseCommentHook {
 			if (comment.length > 500)
 				throw new Error("Comment cannot exceed 500 characters");
 
-			const { data } = await api.patch<Comment[]>(
+			const { data } = await api.patch<EditComment200Item[]>(
 				`/api/comments/${commentId}/edit`,
 				{ comment }
 			);
 			return data;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["comments"] });
+			invalidateComments();
 		}
 	});
 
-	const deleteComment = useMutation({
-		mutationFn: async (commentId: string) => {
-			const { data } = await api.delete<Comment[]>(
-				`/api/comments/${commentId}/delete`
-			);
-			return data;
-		},
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["comments"] });
+	const deleteComment = useDeleteComment({
+		mutation: {
+			onSuccess: () => {
+				invalidateComments();
+			}
 		}
 	});
 

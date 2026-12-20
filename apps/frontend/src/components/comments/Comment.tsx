@@ -71,7 +71,7 @@ export default function Comment({
 											if (
 												confirm("Are you sure you want to delete this comment?")
 											)
-												deleteComment.mutate(commentId);
+												deleteComment.mutate({ commentId });
 										}}
 									>
 										<FaTrash />

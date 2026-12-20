@@ -1,7 +1,7 @@
-import type { SafeUser } from "@repo/shared-types";
+import type { GetAllUsers200Item } from "../../api/generated/models";
 import { Link } from "react-router-dom";
 
-export default function UserCard({ user }: { user: SafeUser }) {
+export default function UserCard({ user }: { user: GetAllUsers200Item }) {
 	return (
 		<div className="p-4 border border-green-200/20 my-3 flex items-center flex-row bg-green-200/10 rounded-sm">
 			<img
