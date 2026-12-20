@@ -17,3 +17,13 @@ export const userSchema = z.object({
 	createdAt: z.string(),
 	updatedAt: z.string()
 });
+
+export const safeUserResponseSchema = userSchema.omit({
+	verificationCodeExpiry: true
+});
+
+export const usersResponseSchema = z.array(safeUserResponseSchema);
+
+export const deleteAccountResponseSchema = z.object({
+	message: z.string()
+});
