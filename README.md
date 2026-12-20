@@ -204,16 +204,6 @@ npm run dev
 
 Turbo starts the NestJS backend and Vite frontend, builds and watches `@repo/shared-types`, and streams logs with app prefixes.
 
-### Rebuilding Shared Types
-
-The root `npm run dev` command starts the shared-types watcher automatically; no separate terminal is needed. If you run an individual app's development script instead, start the watcher separately from the repository root:
-
-```bash
-npm run dev --workspace=@repo/shared-types
-```
-
-Leave it running to rebuild `dist` automatically as the shared types change.
-
 ## API Client Generation with Orval
 
 The frontend uses [Orval](https://orval.dev/) to automatically generate type-safe API clients, request and response models, query keys, and TanStack React Query hooks from the NestJS backend's Swagger/OpenAPI specification.
