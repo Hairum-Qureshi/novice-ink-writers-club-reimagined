@@ -78,6 +78,7 @@ These limitations are deliberate design decisions reflecting the project's archi
 │           ├── hooks/        # Shared hook types
 │           ├── enums/        # Shared enums
 │           ├── schemas/      # Shared validation schemas
+            │   └── backend/   # Nest.js Swagger Zod API documentation schemas
 │           └── index.ts      # Re-exports shared definitions
 ├── package.json               # Root workspace scripts and dependencies
 ├── package-lock.json          # Single lockfile for the monorepo
