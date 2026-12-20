@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import * as postgresDb from '../providers/postgres-db';
 import { usersTable } from '../schema';
-import { eq } from 'drizzle-orm';
+import { eq, getTableColumns } from 'drizzle-orm';
 import { User, SafeUser, Grade, Gender } from '@repo/shared-types';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
@@ -75,7 +75,10 @@ export class UserRepository {
   }
 
   async updateUser(id: string, updateData: Partial<User>): Promise<SafeUser> {
-    const [user]: SafeUser[] = await this.db
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { password, ...nonPasswordColumns } = getTableColumns(usersTable);
+
+    const [user] = await this.db
       .update(usersTable)
       .set({
         firstName: updateData.firstName,
@@ -93,17 +96,20 @@ export class UserRepository {
         updatedAt: new Date(),
       })
       .where(eq(usersTable.id, id))
-      .returning();
+      .returning(nonPasswordColumns);
 
     await this.invalidateUserCaches(id);
     return user;
   }
 
-  async deleteUser(id: string) {
-    const [user]: SafeUser[] = await this.db
+  async deleteUser(id: string): Promise<SafeUser> {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { password, ...nonPasswordColumns } = getTableColumns(usersTable);
+
+    const [user] = await this.db
       .delete(usersTable)
       .where(eq(usersTable.id, id))
-      .returning();
+      .returning(nonPasswordColumns);
 
     await this.invalidateUserCaches(id);
     return user;

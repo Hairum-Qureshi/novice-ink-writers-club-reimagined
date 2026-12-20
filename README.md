@@ -38,11 +38,15 @@ These limitations are deliberate design decisions reflecting the project's archi
 - **Redis** for refresh-token session data and short-lived codes that benefit from frequent reads and expiration.
 - **JWT authentication** using access and refresh tokens, with email verification.
 - **Resend** for verification and password-reset emails.
+- **Swagger (OpenAPI)** for API documentation and frontend API client generation.
 
 ### Frontend
 
 - **React**, **Vite**, and **TypeScript**.
 - **Tailwind CSS** for styling.
+- **Axios** for HTTP requests, with centralized interceptors for authentication and token refreshing.
+- **TanStack React Query** for server-state management, caching, queries, and mutations.
+- **Orval** for generating type-safe API clients, TypeScript models, and React Query hooks from the backend's OpenAPI specification.
 
 ### Shared and Tooling
 
@@ -55,19 +59,29 @@ These limitations are deliberate design decisions reflecting the project's archi
 ```text
 .
 ├── apps/
-│   ├── backend/          # NestJS API, authentication, Redis, and PostgreSQL
-│   └── frontend/         # React + Vite + Tailwind CSS
+│   ├── backend/              # NestJS API, authentication, Redis, and PostgreSQL
+│   └── frontend/             # React + Vite + Tailwind CSS
+│       ├── src/
+│       │   ├── api/
+│       │   │   └── generated/
+│       │   │       ├── endpoints/  # Generated API clients and React Query hooks
+│       │   │       └── models/     # Generated request and response types
+│       │   ├── hooks/         # Application-specific custom hooks
+│       │   └── lib/
+│       │       ├── api.ts     # Centralized Axios instance
+│       │       └── mutator.ts # Orval's custom Axios mutator
+│       └── orval.config.ts    # API client generation configuration
 ├── packages/
-│   └── shared-types/     # @repo/shared-types
+│   └── shared-types/          # @repo/shared-types
 │       └── src/
-│           ├── types/    # Shared domain and API types
-│           ├── hooks/    # Shared hook types
-│           ├── enums/    # Shared enums
-│           ├── schemas/  # Shared validation schemas
-│           └── index.ts  # Re-exports shared definitions
-├── package.json          # Root workspace scripts and dependencies
-├── package-lock.json     # Single lockfile for the monorepo
-├── turbo.json            # Turbo task pipeline
+│           ├── types/        # Shared domain and API types
+│           ├── hooks/        # Shared hook types
+│           ├── enums/        # Shared enums
+│           ├── schemas/      # Shared validation schemas
+│           └── index.ts      # Re-exports shared definitions
+├── package.json               # Root workspace scripts and dependencies
+├── package-lock.json          # Single lockfile for the monorepo
+├── turbo.json                 # Turbo task pipeline
 └── README.md
 ```
 
@@ -190,15 +204,82 @@ npm run dev
 
 Turbo starts the NestJS backend and Vite frontend, builds and watches `@repo/shared-types`, and streams logs with app prefixes.
 
-### Rebuilding Shared Types
+## API Client Generation with Orval
 
-The root `npm run dev` command starts the shared-types watcher automatically; no separate terminal is needed. If you run an individual app's development script instead, start the watcher separately from the repository root:
+The frontend uses [Orval](https://orval.dev/) to automatically generate type-safe API clients, request and response models, query keys, and TanStack React Query hooks from the NestJS backend's Swagger/OpenAPI specification.
 
-```bash
-npm run dev --workspace=@repo/shared-types
+Generated API clients use a custom Axios mutator that delegates requests to the application's existing Axios instance, preserving authentication cookies, response interceptors, and automatic token refreshing.
+
+### Generating API Clients
+
+Ensure the backend is running in development mode and its OpenAPI specification is accessible at:
+
+```text
+http://localhost:3000/api-json
 ```
 
-Leave it running to rebuild `dist` automatically as the shared types change.
+In a separate terminal, navigate to `apps/frontend` from the repository root and run the `generate:api` script defined in the frontend's `package.json`:
+
+```bash
+cd apps/frontend
+npm run generate:api
+```
+
+Orval reads the OpenAPI specification using the configuration defined in `orval.config.ts` and generates the corresponding TypeScript files under `apps/frontend/src/api/generated/`.
+
+Generated endpoints are grouped by their Swagger controller tags, such as Auth, Users, Genres, and Comments.
+
+### Finding Generated Hooks
+
+Generated endpoint files contain API request functions, query and mutation options, TypeScript types, and React Query hooks. These files can be lengthy due to the generated type definitions and function overloads.
+
+A convenient way to locate generated hooks in Visual Studio Code is to:
+
+1. Open a generated endpoint file.
+2. Press `Ctrl + Shift + O` on Windows/Linux or `Cmd + Shift + O` on macOS to open **Go to Symbol in Editor**.
+3. Type `use` to filter for generated React Query hooks.
+4. Select the desired hook to navigate directly to its declaration.
+
+For example, the generated Genres endpoint file contains hooks such as:
+
+- `useGetGenre`
+- `useGetPublishedUserContent`
+- `useGetPublishedContentById`
+- `useEditPublishedContent`
+- `useDeletePublishedContent`
+
+### Using Generated Hooks
+
+Generated hooks can be consumed directly by React components or wrapped within application-specific custom hooks.
+
+Custom hooks remain responsible for application-specific behavior, such as cache invalidation, additional validation, notifications, and other side effects, while Orval handles the underlying API request definitions and React Query integration.
+
+### Regenerating API Clients
+
+Regenerate the API clients whenever the backend's API contract changes, including:
+
+- Adding or removing endpoints.
+- Modifying endpoint paths or HTTP methods.
+- Changing request or response schemas.
+- Updating path or query parameters.
+
+Do not manually edit generated files, as they are cleaned and recreated during subsequent generation.
+
+After regenerating, verify that the frontend compiles successfully:
+
+```bash
+npm run build
+```
+
+Commit the updated generated files alongside the corresponding backend changes to keep the frontend API clients synchronized with the backend.
+
+### Production Considerations
+
+API client generation is a development-time operation. The localhost URL defined in `orval.config.ts` is used exclusively to retrieve the OpenAPI specification during generation.
+
+At runtime, generated API clients use the centralized Axios instance, which obtains the backend URL from the `VITE_BACKEND_URL` environment variable.
+
+Generated files are committed to version control so that production deployments do not require access to the local backend, Swagger documentation, or the Orval generation process.
 
 ### Default Ports
 

@@ -13,6 +13,11 @@ import {
   Query,
   Patch,
 } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiCreatedResponse,
+  ApiNotFoundResponse,
+} from '@nestjs/swagger';
 import { AuthService } from './services/auth.service';
 import { VerificationService } from './services/verification.service';
 import type { Request, Response } from 'express';
@@ -28,6 +33,8 @@ import type {
 } from '@repo/shared-types';
 import { AuthGuard } from '@nestjs/passport';
 import { CurrentUser } from '../decorators/currentUser.decorator';
+import { ApiZodResponse } from '../decorators/api-zod-response.decorator';
+import { tokensResponseSchema, userSchema } from '@repo/shared-types';
 
 @Controller('auth')
 export class AuthController {
@@ -38,6 +45,12 @@ export class AuthController {
 
   @Post('sign-up')
   @HttpCode(HttpStatus.CREATED)
+  @ApiCreatedResponse({
+    description: 'Account created and verification email sent successfully',
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid request or email already exists',
+  })
   signUp(@Body({ schema: signUpSchema }) signUpFormDto: SignUpFormDataDto) {
     return this.authService.signUp(signUpFormDto);
   }
@@ -62,24 +75,30 @@ export class AuthController {
 
     if (!user) throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
 
-    const sessionId = request.cookies['sessionId'] as string;
-    return this.authService.signOut(response, sessionId, user['sub'] as string);
+    const sid = request.cookies['sid'] as string;
+    return this.authService.signOut(response, sid, user['sub'] as string);
   }
 
   @UseGuards(AuthGuard('jwt-refresh'))
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
+  @Post('refresh')
+  @ApiZodResponse(
+    tokensResponseSchema,
+    HttpStatus.OK,
+    'Tokens refreshed successfully',
+  )
   refreshTokens(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
-    @Cookies('sessionId') sessionId: string,
+    @Cookies('sid') sid: string,
   ) {
     const user = request.user!;
 
     return this.authService.refreshTokens(
       user['sub'] as string,
       user['refreshToken'] as string,
-      sessionId,
+      sid,
       response,
     );
   }
@@ -120,7 +139,14 @@ export class AuthController {
   }
 
   @UseGuards(AuthGuard('jwt'))
+  @HttpCode(HttpStatus.OK)
   @Get('current-user')
+  @ApiZodResponse(
+    userSchema,
+    HttpStatus.OK,
+    'Current user data retrieved successfully',
+  )
+  @ApiNotFoundResponse({ description: 'User not found' })
   getCurrentUser(@CurrentUser('sub') userId: string) {
     return this.authService.getCurrentUser(userId);
   }

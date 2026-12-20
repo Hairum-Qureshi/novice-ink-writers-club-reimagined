@@ -5,6 +5,7 @@ import { useState } from "react";
 export default function PasswordReset() {
 	const { forgotPassword } = useAuth();
 	const [email, setEmail] = useState("");
+	const [emailRequired, setEmailRequired] = useState(false);
 
 	return (
 		<form
@@ -13,9 +14,10 @@ export default function PasswordReset() {
 				e.preventDefault();
 
 				if (!email) {
-					alert("Email is required");
+					setEmailRequired(true);
 					return;
 				}
+				setEmailRequired(false);
 				forgotPassword.mutate(email);
 			}}
 		>
@@ -39,6 +41,9 @@ export default function PasswordReset() {
 					<label htmlFor="email" className="text-sm mb-2 text-slate-800">
 						Email <span className="ml-1 text-red-600">*</span>
 					</label>
+					{emailRequired && (
+						<p className="text-red-600 text-sm">Email is required</p>
+					)}
 					<input
 						type="email"
 						id="email"

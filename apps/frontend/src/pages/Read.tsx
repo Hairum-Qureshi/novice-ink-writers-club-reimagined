@@ -4,7 +4,6 @@ import useGenre from "../hooks/useGenre";
 import CommentForm from "../components/comments/CommentForm";
 import Comment from "../components/comments/Comment";
 import useComment from "../hooks/useComment";
-import type { Comment as CommentType } from "@repo/shared-types";
 import { useAuthStore } from "../stores/auth.store";
 import NotFound from "./NotFound";
 
@@ -63,21 +62,20 @@ export default function Read() {
 						<CommentForm />
 						<div className="space-y-4 my-10">
 							{comments.length ? (
-								comments?.map((comment: CommentType) => (
+								comments?.map(comment => (
 									<Comment
 										key={comment.id}
-										userId={comment.author.id as unknown as string}
+										userId={comment.author.id}
 										author={`${comment.author.firstName} ${comment.author.lastName}`}
-										avatar={comment.author.profilePicture as unknown as string}
+										avatar={comment.author.profilePicture}
 										createdAt={comment.createdAt}
 										content={comment.content}
 										isOwner={
-											currUser?.id === (comment.author.id as unknown as string)
+											currUser?.id === comment.author.id
 										}
 										isAuthor={
-											(comment.author.id as unknown as string) ===
-											(getPublishedStoryContent?.data?.author
-												?.id as unknown as string)
+											comment.author.id ===
+											getPublishedStoryContent?.data?.author?.id
 										}
 										commentId={comment.id}
 										updatedAt={comment.updatedAt}

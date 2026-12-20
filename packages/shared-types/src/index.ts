@@ -20,3 +20,22 @@ export { Gender } from "./enums/gender.js";
 export { Genre } from "./enums/genres.js";
 export type { PublishedGenre } from "./types/publishedGenre.js";
 export type { Comment } from "./types/comment.js";
+export { tokensResponseSchema } from "./schemas/backend/auth.schema.js";
+export { userSchema } from "./schemas/backend/user.schema.js";
+export { genreSchema } from "./schemas/backend/genre.schema.js";
+export {
+	safeUserResponseSchema,
+	usersResponseSchema,
+	deleteAccountResponseSchema
+} from "./schemas/backend/user.schema.js";
+export {
+	genreListSchema,
+	userPublishedGenresSchema,
+	publishedGenreContentSchema
+} from "./schemas/backend/genre.schema.js";
+export {
+	commentSchema,
+	changedCommentsSchema,
+	commentsWithAuthorsSchema
+} from "./schemas/backend/comment.schema.js";
+export { serverStatusSchema } from "./schemas/backend/server.schema.js";

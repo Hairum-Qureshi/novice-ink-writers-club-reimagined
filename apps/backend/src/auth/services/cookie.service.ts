@@ -21,7 +21,7 @@ export class CookieService {
     res: Response,
     refreshToken: string,
     accessToken: string,
-    sessionId?: string,
+    sid?: string,
   ) {
     const refreshExpiry = this.configService.get<number>(
       'JWT_REFRESH_EXPIRY',
@@ -30,8 +30,8 @@ export class CookieService {
       'JWT_ACCESS_EXPIRY',
     ) as number;
 
-    if (sessionId)
-      this.createCookie(res, 'sessionId', sessionId, refreshExpiry);
+    if (sid)
+      this.createCookie(res, 'sid', sid, refreshExpiry);
 
     this.createCookie(res, 'refreshToken', refreshToken, refreshExpiry);
     this.createCookie(res, 'accessToken', accessToken, accessExpiry);
@@ -40,6 +40,6 @@ export class CookieService {
   removeCookies(res: Response) {
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
-    res.clearCookie('sessionId');
+    res.clearCookie('sid');
   }
 }

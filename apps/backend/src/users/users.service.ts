@@ -148,12 +148,12 @@ export class UsersService {
     );
   }
 
-  async deleteAccount(currUserId: string, res: Response, sessionId: string) {
+  async deleteAccount(currUserId: string, res: Response, sid: string) {
     await this.deleteUserImages(currUserId);
     await this.commentRepository.deleteAllCommentsByUserId(currUserId);
     await this.userRepository.deleteUser(currUserId);
 
-    const RT_KEY = `rt:${sessionId}`;
+    const RT_KEY = `rt:${sid}`;
     const sessionData = await this.cacheManager.get<{
       refreshTokenHash: string;
       userId: string;
