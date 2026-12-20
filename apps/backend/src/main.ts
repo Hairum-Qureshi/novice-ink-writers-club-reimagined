@@ -9,7 +9,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
-  const logger = new Logger('Bootstrap'); 
+  const logger = new Logger('Bootstrap');
 
   app.use(cookieParser());
   app.useGlobalPipes(new StandardSchemaValidationPipe());
@@ -30,7 +30,11 @@ async function bootstrap() {
       .setTitle("Novice Ink. Writers' Club Reimagined")
       .setVersion('1.0')
       .build();
-    const documentFactory = () => SwaggerModule.createDocument(app, config);
+
+    const documentFactory = () =>
+      SwaggerModule.createDocument(app, config, {
+        operationIdFactory: (_, methodKey) => methodKey,
+      });
     SwaggerModule.setup('api', app, documentFactory);
   }
 
