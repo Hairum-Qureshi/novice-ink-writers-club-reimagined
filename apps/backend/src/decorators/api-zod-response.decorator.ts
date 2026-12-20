@@ -10,8 +10,6 @@ export const ApiZodResponse = (
   return ApiResponse({
     status,
     description,
-    standardSchema: z.toJSONSchema(schema, {
-      target: 'openapi-3.0',
-    }),
+    standardSchema: schema,
   });
 };
