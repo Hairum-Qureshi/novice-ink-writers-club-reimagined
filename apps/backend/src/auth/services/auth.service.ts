@@ -5,6 +5,8 @@ import {
   HttpStatus,
   ForbiddenException,
   NotFoundException,
+  BadRequestException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
@@ -103,7 +105,7 @@ export class AuthService {
     }>(RT_KEY);
 
     if (!sessionData || sessionData.userId !== userId)
-      throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
+      throw new UnauthorizedException('Unauthorized');
 
     await this.cacheManager.del(RT_KEY);
 
@@ -113,7 +115,7 @@ export class AuthService {
   async signIn(response: Response, signInFormDto: SignInFormDataDto) {
     const user = await this.userRepository.findUserByEmail(signInFormDto.email);
 
-    if (!user) throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
+    if (!user) throw new UnauthorizedException('Unauthorized');
 
     if (!user.isVerified) {
       const verificationCode =
@@ -132,9 +134,8 @@ export class AuthService {
         verificationCode,
       );
 
-      throw new HttpException(
+      throw new UnauthorizedException(
         'Email not verified. A verification code has been sent to your email.',
-        HttpStatus.UNAUTHORIZED,
       );
     }
 
@@ -143,8 +144,7 @@ export class AuthService {
       signInFormDto.password,
     );
 
-    if (!isPasswordValid)
-      throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
+    if (!isPasswordValid) throw new UnauthorizedException('Unauthorized');
 
     const { accessToken, refreshToken } =
       await this.tokensService.generateTokens(user.id, user.email, user.role);
@@ -170,7 +170,7 @@ export class AuthService {
     }>(RT_KEY);
 
     if (!sessionData || sessionData.userId !== userId)
-      throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
+      throw new UnauthorizedException('Unauthorized');
 
     // hash the refresh token being passed in
     const currentHashedRefreshToken =
@@ -182,7 +182,7 @@ export class AuthService {
 
     const user = await this.userRepository.getUserById(userId);
 
-    if (!user) throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
+    if (!user) throw new UnauthorizedException('Unauthorized');
 
     await this.cacheManager.del(RT_KEY);
 
@@ -240,13 +240,10 @@ export class AuthService {
     );
 
     if (!cachedResetToken)
-      throw new HttpException(
-        'Invalid or expired token',
-        HttpStatus.BAD_REQUEST,
-      );
+      throw new BadRequestException('Invalid or expired token');
 
     if (newPassword !== confirmedNewPassword)
-      throw new HttpException('Passwords do not match', HttpStatus.BAD_REQUEST);
+      throw new BadRequestException('Passwords do not match');
 
     const user = await this.userRepository.getUserById(cachedResetToken.userId);
     if (!user) throw new NotFoundException('User not found');
