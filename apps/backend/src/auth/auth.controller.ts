@@ -82,7 +82,6 @@ export class AuthController {
   @UseGuards(AuthGuard('jwt-refresh'))
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  @Post('refresh')
   @ApiZodResponse(
     tokensResponseSchema,
     HttpStatus.OK,
